@@ -1,7 +1,7 @@
 {
   "name": "erc-3643",
   "version": "0.2.0",
-  "description": "ERC-3643 Raptor — educational, gas-optimized, AI-ready reference implementation of the T-REX permissioned token standard for onchain securities and Real World Asset (RWA) tokenization.",
+  "description": "ERC-3643 Raptor \u2014 educational, gas-optimized, AI-ready reference implementation of the T-REX permissioned token standard for onchain securities and Real World Asset (RWA) tokenization.",
   "keywords": [
     "ERC-3643",
     "ERC3643",
@@ -85,7 +85,8 @@
   "homepage": "https://github.com/Aboudjem/ERC-3643#readme",
   "dependencies": {
     "@onchain-id/solidity": "^2.0.0",
-    "@openzeppelin/contracts": "^4.9.6"
+    "@openzeppelin/contracts": "^4.9.6",
+    "foundry-gas-utils": "github:saifyoussuf/foundry-gas-utils"
   },
   "devDependencies": {
     "@nomicfoundation/hardhat-chai-matchers": "^1.0.6",
