@@ -37,3 +37,5 @@ yarn-error.log*
 dist/
 
 node_modules/
+# Playground config (written by scripts/deploy.js)
+frontend/deployment.js

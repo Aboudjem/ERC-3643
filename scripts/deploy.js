@@ -1,6 +1,50 @@
+const fs = require("fs");
+const path = require("path");
 const {
   deployFullSuiteFixture,
 } = require("../test/fixtures/deploy-full-suite.fixture.ts");
+
+/**
+ * Writes the addresses the playground page needs to frontend/deployment.js.
+ * It is a plain script (not JSON) so index.html can load it over file://.
+ */
+function writeFrontendConfig(deployment) {
+  const { accounts, identities, suite } = deployment;
+  const config = {
+    token: suite.token.address,
+    identityRegistry: suite.identityRegistry.address,
+    compliance: suite.basicCompliance.address,
+    agent: accounts.tokenAgent.address,
+    investors: [
+      {
+        name: "Alice",
+        wallet: accounts.aliceWallet.address,
+        identity: identities.aliceIdentity.address,
+      },
+      {
+        name: "Bob",
+        wallet: accounts.bobWallet.address,
+        identity: identities.bobIdentity.address,
+      },
+      {
+        name: "Charlie",
+        wallet: accounts.charlieWallet.address,
+        identity: identities.charlieIdentity.address,
+      },
+      {
+        name: "David",
+        wallet: accounts.davidWallet.address,
+        identity: null,
+      },
+    ],
+  };
+  const file = path.join(__dirname, "..", "frontend", "deployment.js");
+  fs.writeFileSync(
+    file,
+    `window.DEPLOYMENT = ${JSON.stringify(config, null, 2)};\n`
+  );
+  return file;
+}
 
 async function main() {
   const deployment = await deployFullSuiteFixture();
@@ -48,6 +92,7 @@ async function main() {
   console.log("Token: ", deployment.suite.token.address);
   console.log("\n--- --- --- --- ---");
   console.log("Deployment completed!");
+  console.log("Playground config written to", writeFrontendConfig(deployment));
 }
 
 main()

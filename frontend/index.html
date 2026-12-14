@@ -1,0 +1,932 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Raptor Transfer Desk</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600&family=Spectral:wght@500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --paper: #edf1ee;
+        --sheet: #f8faf8;
+        --ink: #17332c;
+        --ink-soft: #4d6660;
+        --rule: #c9d5d0;
+        --guilloche: #4c7f76;
+        --pass: #2e7d4f;
+        --pass-wash: #e1efe6;
+        --reject: #a8322b;
+        --reject-wash: #f6e3e1;
+        --seal: #8a6b1f;
+        --seal-wash: #f2ead6;
+        --focus: #1d6fd6;
+        --serif: "Spectral", Georgia, serif;
+        --sans: "Public Sans", system-ui, sans-serif;
+        --code: ui-monospace, "SF Mono", Menlo, monospace;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --paper: #0f1d19;
+          --sheet: #152722;
+          --ink: #e3ebe7;
+          --ink-soft: #9fb3ad;
+          --rule: #2b4139;
+          --guilloche: #7fb5aa;
+          --pass: #6cc08f;
+          --pass-wash: #183526;
+          --reject: #ec8a80;
+          --reject-wash: #3a1d1a;
+          --seal: #d8b45c;
+          --seal-wash: #352c15;
+          --focus: #7fb2ff;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font: 15px/1.5 var(--sans);
+        font-variant-numeric: tabular-nums;
+      }
+      main {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 32px 16px 64px;
+      }
+      h1,
+      h2 {
+        font-family: var(--serif);
+        font-weight: 600;
+        margin: 0;
+        letter-spacing: -0.01em;
+      }
+      h1 {
+        font-size: 34px;
+        line-height: 1.1;
+      }
+      h2 {
+        font-size: 22px;
+        margin-bottom: 4px;
+      }
+      p {
+        margin: 0;
+      }
+      .lede {
+        color: var(--ink-soft);
+        max-width: 64ch;
+      }
+      code {
+        font-family: var(--code);
+        font-size: 12.5px;
+      }
+      button,
+      select,
+      input {
+        font: inherit;
+        color: inherit;
+      }
+      button {
+        border: 1px solid var(--rule);
+        background: var(--sheet);
+        border-radius: 4px;
+        padding: 4px 10px;
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 500;
+      }
+      button:hover {
+        border-color: var(--guilloche);
+      }
+      button.agent {
+        border-color: color-mix(in srgb, var(--seal) 45%, transparent);
+        background: var(--seal-wash);
+        color: var(--seal);
+      }
+      button.primary {
+        background: var(--ink);
+        color: var(--paper);
+        border-color: var(--ink);
+        padding: 8px 18px;
+        font-size: 15px;
+      }
+      button:disabled {
+        opacity: 0.5;
+        cursor: progress;
+      }
+      :focus-visible {
+        outline: 2px solid var(--focus);
+        outline-offset: 2px;
+      }
+      select,
+      input {
+        background: var(--sheet);
+        border: 1px solid var(--rule);
+        border-radius: 4px;
+        padding: 7px 9px;
+        width: 100%;
+      }
+      label {
+        display: block;
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--ink-soft);
+        margin-bottom: 4px;
+      }
+
+      /* Header */
+      .masthead {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 20px;
+        padding-bottom: 20px;
+        border-bottom: 3px double var(--guilloche);
+      }
+      .masthead .lede {
+        margin-top: 6px;
+      }
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        gap: 14px;
+      }
+      .controls > div {
+        min-width: 170px;
+      }
+      .trading {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 600;
+        padding: 7px 0;
+      }
+      .trading::before {
+        content: "";
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: var(--pass);
+      }
+      .trading.paused {
+        color: var(--reject);
+      }
+      .trading.paused::before {
+        background: var(--reject);
+      }
+      .facts {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 28px;
+        margin: 14px 0 0;
+        color: var(--ink-soft);
+        font-size: 14px;
+      }
+      .facts b {
+        color: var(--ink);
+        font-weight: 600;
+      }
+
+      section {
+        margin-top: 40px;
+      }
+
+      /* Register */
+      .table-wrap {
+        overflow-x: auto;
+        margin-top: 14px;
+        background: var(--sheet);
+        border: 1px solid var(--rule);
+        border-radius: 6px;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 860px;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 12px 14px;
+        border-bottom: 1px solid var(--rule);
+        vertical-align: top;
+      }
+      tr:last-child td {
+        border-bottom: 0;
+      }
+      th {
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--ink-soft);
+      }
+      td.num,
+      th.num {
+        text-align: right;
+      }
+      .who {
+        font-family: var(--serif);
+        font-size: 18px;
+        font-weight: 600;
+        line-height: 1.2;
+      }
+      .addr {
+        color: var(--ink-soft);
+        font-size: 12.5px;
+        font-family: var(--code);
+      }
+      .status {
+        font-weight: 600;
+      }
+      .status.yes {
+        color: var(--pass);
+      }
+      .status.no {
+        color: var(--reject);
+      }
+      .why {
+        display: block;
+        font-size: 12.5px;
+        color: var(--ink-soft);
+        font-weight: 400;
+      }
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        max-width: 260px;
+      }
+
+      /* Transfer desk */
+      .desk {
+        display: grid;
+        grid-template-columns: minmax(0, 320px) minmax(0, 1fr);
+        gap: 32px;
+        margin-top: 14px;
+      }
+      @media (max-width: 760px) {
+        .desk {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+      .form {
+        display: grid;
+        gap: 14px;
+        align-content: start;
+      }
+      .rail {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        position: relative;
+      }
+      .rail::before {
+        content: "";
+        position: absolute;
+        left: 13px;
+        top: 14px;
+        bottom: 14px;
+        width: 2px;
+        background: var(--rule);
+      }
+      .gate {
+        position: relative;
+        display: grid;
+        grid-template-columns: 28px minmax(0, 1fr) auto;
+        gap: 14px;
+        align-items: start;
+        padding: 8px 0;
+      }
+      .mark {
+        position: relative;
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        border: 2px solid var(--rule);
+        background: var(--paper);
+        display: grid;
+        place-items: center;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--ink-soft);
+      }
+      .gate.pass .mark {
+        border-color: var(--pass);
+        background: var(--pass-wash);
+        color: var(--pass);
+      }
+      .gate.fail .mark {
+        border-color: var(--reject);
+        background: var(--reject-wash);
+        color: var(--reject);
+      }
+      .gate.skip {
+        opacity: 0.45;
+      }
+      .gate .title {
+        font-weight: 600;
+      }
+      .gate code {
+        display: block;
+        color: var(--ink-soft);
+        overflow-wrap: anywhere;
+      }
+      .tags {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 4px;
+      }
+      .stamp {
+        font-family: var(--serif);
+        font-weight: 600;
+        font-size: 15px;
+        color: var(--reject);
+        border: 2px solid var(--reject);
+        border-radius: 3px;
+        padding: 0 8px;
+        transform: rotate(-4deg);
+        animation: stamp 0.28s ease-out;
+      }
+      .stamp.ok {
+        color: var(--pass);
+        border-color: var(--pass);
+      }
+      .guess {
+        font-size: 12.5px;
+        color: var(--seal);
+        font-weight: 500;
+        white-space: nowrap;
+      }
+      @keyframes stamp {
+        from {
+          transform: rotate(-4deg) scale(1.8);
+          opacity: 0;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .stamp {
+          animation: none;
+        }
+      }
+      .verdict {
+        margin-top: 14px;
+        padding: 10px 14px;
+        border-left: 3px solid var(--guilloche);
+        background: var(--sheet);
+      }
+      .verdict.miss {
+        border-color: var(--seal);
+      }
+
+      /* Activity */
+      .log {
+        list-style: none;
+        margin: 14px 0 0;
+        padding: 0;
+        border-top: 1px solid var(--rule);
+      }
+      .log li {
+        display: grid;
+        grid-template-columns: 76px minmax(0, 1fr);
+        gap: 12px;
+        padding: 8px 0;
+        border-bottom: 1px solid var(--rule);
+      }
+      .log .when {
+        color: var(--ink-soft);
+        font-size: 13px;
+      }
+      .log .rejected {
+        color: var(--reject);
+      }
+      .empty {
+        color: var(--ink-soft);
+        padding: 12px 0;
+      }
+
+      .banner {
+        margin-top: 24px;
+        padding: 16px 18px;
+        border: 1px solid var(--reject);
+        background: var(--reject-wash);
+        border-radius: 6px;
+      }
+      .banner pre {
+        margin: 8px 0 0;
+        font-family: var(--code);
+        font-size: 13px;
+        white-space: pre-wrap;
+      }
+      [hidden] {
+        display: none !important;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header class="masthead">
+        <div>
+          <h1>Raptor transfer desk</h1>
+          <p class="lede">
+            A permissioned token on your local Hardhat node. Move tokens
+            between investors and watch which rule stops each transfer.
+          </p>
+        </div>
+        <div class="controls">
+          <div>
+            <label for="actor">Act as</label>
+            <select id="actor"></select>
+          </div>
+          <div>
+            <span id="trading" class="trading">Trading open</span>
+          </div>
+          <button id="pause" class="agent">Pause trading</button>
+        </div>
+      </header>
+      <div class="facts" id="facts"></div>
+
+      <div id="problem" class="banner" hidden></div>
+
+      <section aria-labelledby="register-h">
+        <h2 id="register-h">Investor register</h2>
+        <p class="lede">
+          Gold buttons are agent actions. They succeed only when you act as
+          the token agent. Try one as Alice to see the role check reject it.
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Investor</th>
+                <th scope="col">ONCHAINID</th>
+                <th scope="col">Can hold tokens?</th>
+                <th scope="col" class="num">Balance</th>
+                <th scope="col" class="num">Frozen units</th>
+                <th scope="col">Wallet</th>
+                <th scope="col">Agent actions</th>
+              </tr>
+            </thead>
+            <tbody id="register"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section aria-labelledby="desk-h">
+        <h2 id="desk-h">Transfer desk</h2>
+        <p class="lede">
+          Each transfer runs these checks from <code>Token.sol</code> in
+          order. The first one that fails rejects the whole transaction.
+        </p>
+        <div class="desk">
+          <form class="form" id="transfer-form">
+            <div>
+              <label for="from">From</label>
+              <select id="from"></select>
+            </div>
+            <div>
+              <label for="to">To</label>
+              <select id="to"></select>
+            </div>
+            <div>
+              <label for="amount">Units</label>
+              <input id="amount" type="number" min="0" step="1" value="100" />
+            </div>
+            <div>
+              <button class="primary" type="submit" id="send">
+                Send transfer
+              </button>
+            </div>
+          </form>
+          <div>
+            <ol class="rail" id="rail"></ol>
+            <p class="verdict" id="verdict" hidden></p>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="log-h">
+        <h2 id="log-h">Activity</h2>
+        <ul class="log" id="log">
+          <li class="empty">Nothing yet. Send a transfer or try an agent action.</li>
+        </ul>
+      </section>
+    </main>
+
+    <script src="../node_modules/ethers/dist/ethers.umd.min.js"></script>
+    <script src="./deployment.js"></script>
+    <script src="./rules.js"></script>
+    <script>
+      const RPC_URL = "http://127.0.0.1:8545";
+      const D = window.DEPLOYMENT;
+
+      const GATES = [
+        {
+          title: "Trading is open",
+          code: "modifier whenNotPaused",
+          reason: "Pausable: paused",
+        },
+        {
+          title: "Neither wallet is frozen",
+          code: "require(!_frozen[to] && !_frozen[from])",
+          reason: "ERC-3643: Wallet frozen",
+        },
+        {
+          title: "Sender holds enough units",
+          code: "require(fromBalance >= amount)",
+          reason: "ERC-3643: amount exceeds balance",
+        },
+        {
+          title: "Enough of them are unfrozen",
+          code: "require(amount <= fromBalance - _frozenAmounts[from])",
+          reason: "ERC-3643: Freezed balance",
+        },
+        {
+          title: "Receiver is a verified investor",
+          code: "require(_identityRegistry.isVerified(to))",
+          reason: "ERC-3643: Unverified identity",
+        },
+        {
+          title: "Compliance allows it",
+          code: "require(_compliance.canTransfer(from, to, amount))",
+          reason: "ERC-3643: Compliance failure",
+        },
+      ];
+
+      const TOKEN_ABI = [
+        "function name() view returns (string)",
+        "function symbol() view returns (string)",
+        "function decimals() view returns (uint8)",
+        "function totalSupply() view returns (uint256)",
+        "function paused() view returns (bool)",
+        "function balanceOf(address) view returns (uint256)",
+        "function isFrozen(address) view returns (bool)",
+        "function getFrozenTokens(address) view returns (uint256)",
+        "function transfer(address to, uint256 amount) returns (bool)",
+        "function mint(address to, uint256 amount)",
+        "function pause()",
+        "function unpause()",
+        "function setAddressFrozen(address account, bool freeze)",
+        "function freezePartialTokens(address account, uint256 amount)",
+        "function unfreezePartialTokens(address account, uint256 amount)",
+        "event Transfer(address indexed from, address indexed to, uint256 value)",
+        "event AddressFrozen(address indexed account, bool indexed isFrozen, address indexed agent)",
+        "event TokensFrozen(address indexed account, uint256 amount)",
+        "event TokensUnfrozen(address indexed account, uint256 amount)",
+        "event Paused(address account)",
+        "event Unpaused(address account)",
+      ];
+      const REGISTRY_ABI = [
+        "function isVerified(address) view returns (bool)",
+        "function contains(address) view returns (bool)",
+        "function investorCountry(address) view returns (uint16)",
+        "function registerIdentity(address wallet, address identity, uint16 country)",
+        "function deleteIdentity(address wallet)",
+        "event IdentityRegistered(address indexed wallet, address indexed identity)",
+        "event IdentityRemoved(address indexed wallet, address indexed identity)",
+      ];
+      const COMPLIANCE_ABI = [
+        "function canTransfer(address from, address to, uint256 amount) view returns (bool)",
+      ];
+      const AGENT_ROLE =
+        "0xcab5a0bfe0b79d2c4b1c2e02599fa044d115b7511f9659307cb4276950967709";
+
+      const $ = (id) => document.getElementById(id);
+      const esc = (s) =>
+        String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+      const short = (a) => (a ? `${a.slice(0, 6)}…${a.slice(-4)}` : "");
+
+      function showProblem(html) {
+        const el = $("problem");
+        el.innerHTML = html;
+        el.hidden = false;
+        document.querySelectorAll("button, select, input").forEach((b) => (b.disabled = true));
+      }
+
+      if (!D) {
+        showProblem(`<b>No deployment found.</b> Start a node and deploy the suite, then reload this page.
+<pre>npx hardhat node                                       # terminal 1
+npx hardhat run scripts/deploy.js --network localhost  # terminal 2</pre>`);
+        throw new Error("frontend/deployment.js missing");
+      }
+
+      const provider = new ethers.providers.JsonRpcProvider(RPC_URL);
+      provider.pollingInterval = 1000;
+      const token = new ethers.Contract(D.token, TOKEN_ABI, provider);
+      const registry = new ethers.Contract(D.identityRegistry, REGISTRY_ABI, provider);
+      const compliance = new ethers.Contract(D.compliance, COMPLIANCE_ABI, provider);
+
+      const NAMES = new Map([[D.agent.toLowerCase(), "Token agent"]]);
+      D.investors.forEach((i) => NAMES.set(i.wallet.toLowerCase(), i.name));
+      const nameOf = (a) => NAMES.get(String(a).toLowerCase()) || short(a);
+
+      const actors = [{ name: "Token agent", wallet: D.agent }, ...D.investors];
+      const actorSel = $("actor");
+      actorSel.innerHTML = actors
+        .map((a) => `<option value="${a.wallet}">${esc(a.name)}</option>`)
+        .join("");
+      $("from").innerHTML = $("to").innerHTML = D.investors
+        .map((i) => `<option value="${i.wallet}">${esc(i.name)}</option>`)
+        .join("");
+      $("to").selectedIndex = 1;
+
+      const actor = () => provider.getSigner(actorSel.value);
+
+      function reasonOf(err) {
+        if (err && err.reason) return err.reason;
+        let text = "";
+        try {
+          text = JSON.stringify(err);
+        } catch (_) {}
+        const m = (text + " " + (err && err.message)).match(/reason string '([^']*)'/);
+        return m ? m[1] : (err && err.message) || String(err);
+      }
+
+      function readable(reason) {
+        const m = reason.match(/AccessControl: account (0x[0-9a-f]{40}) is missing role (0x[0-9a-f]{64})/i);
+        if (!m) return reason;
+        const role = m[2].toLowerCase() === AGENT_ROLE ? "AGENT_ROLE" : short(m[2]);
+        return `${nameOf(m[1])} does not have ${role}`;
+      }
+
+      /** Simulates first so a rejection costs no block, then sends. */
+      async function send(contract, method, args) {
+        try {
+          await contract.callStatic[method](...args);
+        } catch (err) {
+          return { ok: false, reason: reasonOf(err) };
+        }
+        const tx = await contract[method](...args);
+        await tx.wait();
+        return { ok: true };
+      }
+
+      let busy = false;
+      async function agentAction(label, method, args, contract = token) {
+        if (busy) return;
+        busy = true;
+        const res = await send(contract.connect(actor()), method, args).finally(() => (busy = false));
+        if (!res.ok) addLog(`${nameOf(actorSel.value)} tried to ${label}. Rejected: ${readable(res.reason)}`, true);
+        await refresh();
+      }
+
+      async function refresh() {
+        const [name, symbol, supply, paused] = await Promise.all([
+          token.name(),
+          token.symbol(),
+          token.totalSupply(),
+          token.paused(),
+        ]);
+        $("facts").innerHTML = `<span>Token <b>${esc(name)}</b> (${esc(symbol)})</span>
+          <span>Total supply <b>${supply.toString()}</b> units</span>
+          <span>Compliance module <b>BasicCompliance</b>, allows every transfer</span>`;
+        $("trading").textContent = paused ? "Trading paused" : "Trading open";
+        $("trading").classList.toggle("paused", paused);
+        $("pause").textContent = paused ? "Resume trading" : "Pause trading";
+        $("pause").dataset.paused = paused;
+
+        const rows = await Promise.all(D.investors.map(readInvestor));
+        $("register").innerHTML = rows.map(renderRow).join("");
+      }
+
+      async function readInvestor(inv) {
+        const w = inv.wallet;
+        const [balance, frozenTokens, walletFrozen, registered, verified] = await Promise.all([
+          token.balanceOf(w),
+          token.getFrozenTokens(w),
+          token.isFrozen(w),
+          registry.contains(w),
+          registry.isVerified(w),
+        ]);
+        const country = registered ? await registry.investorCountry(w) : null;
+        return { ...inv, balance, frozenTokens, walletFrozen, registered, verified, country };
+      }
+
+      function renderRow(r) {
+        let why;
+        if (!r.identity) why = "No ONCHAINID deployed";
+        else if (!r.registered) why = "Has an ONCHAINID, not in the registry";
+        else if (!r.verified) why = `Registered (country ${r.country}), missing a KYC claim`;
+        else why = `Registered (country ${r.country}), KYC claim valid`;
+
+        const btn = (label, action) =>
+          `<button class="agent" data-action="${action}" data-wallet="${r.wallet}">${label}</button>`;
+        const actions = [
+          r.walletFrozen ? btn("Unfreeze wallet", "unfreeze") : btn("Freeze wallet", "freeze"),
+          btn("Freeze 100 units", "lock"),
+          r.frozenTokens.gt(0) ? btn("Unfreeze units", "unlock") : "",
+          btn("Mint 100", "mint"),
+          r.registered
+            ? btn("Remove from registry", "remove")
+            : r.identity
+              ? btn("Register", "register")
+              : "",
+        ].join("");
+
+        return `<tr>
+          <td><div class="who">${esc(r.name)}</div><div class="addr">${short(r.wallet)}</div></td>
+          <td class="addr">${r.identity ? short(r.identity) : "none"}</td>
+          <td><span class="status ${r.verified ? "yes" : "no"}">${r.verified ? "Verified" : "Not verified"}</span>
+              <span class="why">${why}</span></td>
+          <td class="num">${r.balance.toString()}</td>
+          <td class="num">${r.frozenTokens.toString()}</td>
+          <td><span class="status ${r.walletFrozen ? "no" : "yes"}">${r.walletFrozen ? "Frozen" : "Active"}</span></td>
+          <td><div class="actions">${actions}</div></td>
+        </tr>`;
+      }
+
+      $("register").addEventListener("click", async (e) => {
+        const b = e.target.closest("button[data-action]");
+        if (!b) return;
+        const w = b.dataset.wallet;
+        const who = nameOf(w);
+        const inv = D.investors.find((i) => i.wallet === w);
+        b.disabled = true;
+        switch (b.dataset.action) {
+          case "freeze":
+            return agentAction(`freeze ${who}'s wallet`, "setAddressFrozen", [w, true]);
+          case "unfreeze":
+            return agentAction(`unfreeze ${who}'s wallet`, "setAddressFrozen", [w, false]);
+          case "lock":
+            return agentAction(`freeze 100 of ${who}'s units`, "freezePartialTokens", [w, 100]);
+          case "unlock": {
+            const frozen = await token.getFrozenTokens(w);
+            return agentAction(`unfreeze ${who}'s units`, "unfreezePartialTokens", [w, frozen]);
+          }
+          case "mint":
+            return agentAction(`mint 100 units to ${who}`, "mint", [w, 100]);
+          case "register":
+            return agentAction(`register ${who}`, "registerIdentity", [w, inv.identity, 250], registry);
+          case "remove":
+            return agentAction(`remove ${who} from the registry`, "deleteIdentity", [w], registry);
+        }
+      });
+
+      $("pause").addEventListener("click", () => {
+        const paused = $("pause").dataset.paused === "true";
+        agentAction(paused ? "resume trading" : "pause trading", paused ? "unpause" : "pause", []);
+      });
+
+      async function snapshot(from, to, amount) {
+        const [paused, balance, frozenTokens, fromFrozen, toFrozen, verified, complianceAllows] =
+          await Promise.all([
+            token.paused(),
+            token.balanceOf(from),
+            token.getFrozenTokens(from),
+            token.isFrozen(from),
+            token.isFrozen(to),
+            registry.isVerified(to),
+            compliance.canTransfer(from, to, amount),
+          ]);
+        return {
+          paused,
+          amount,
+          from: { balance, frozenTokens, walletFrozen: fromFrozen },
+          to: { walletFrozen: toFrozen, verified },
+          complianceAllows,
+        };
+      }
+
+      function renderRail(predicted, actual) {
+        const failAt = actual === null ? GATES.length : GATES.findIndex((g) => g.reason === actual);
+        const guessAt = predicted === null ? GATES.length : GATES.findIndex((g) => g.reason === predicted);
+        const steps = [...GATES, { title: "Transferred", code: "emit Transfer(from, to, amount)" }];
+        $("rail").innerHTML = steps
+          .map((g, i) => {
+            let state = "";
+            if (actual !== undefined) {
+              if (i < failAt || (i === failAt && failAt === GATES.length)) state = "pass";
+              else if (i === failAt) state = "fail";
+              else state = "skip";
+            }
+            const symbol = state === "pass" ? "✓" : state === "fail" ? "✕" : i + 1;
+            const tags = [
+              i === failAt && state === "fail" ? `<span class="stamp">Rejected</span>` : "",
+              i === failAt && state === "pass" ? `<span class="stamp ok">Settled</span>` : "",
+              actual !== undefined && i === guessAt ? `<span class="guess">Your prediction</span>` : "",
+            ].join("");
+            return `<li class="gate ${state}">
+              <span class="mark" aria-hidden="true">${symbol}</span>
+              <div><div class="title">${g.title}</div><code>${esc(g.code)}</code></div>
+              <div class="tags">${tags}</div>
+            </li>`;
+          })
+          .join("");
+      }
+
+      $("transfer-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const from = $("from").value;
+        const to = $("to").value;
+        const amount = ethers.BigNumber.from($("amount").value || "0");
+        $("send").disabled = true;
+        try {
+          const snap = await snapshot(from, to, amount);
+          let predicted;
+          try {
+            predicted = predictTransferFailure(snap);
+          } catch (err) {
+            predicted = `rules.js threw: ${err.message}`;
+          }
+          const res = await send(token.connect(provider.getSigner(from)), "transfer", [to, amount]);
+          const actual = res.ok ? null : res.reason;
+          renderRail(predicted ?? null, actual);
+
+          const verdict = $("verdict");
+          const say = (r) => (r === null ? "success" : `"${r}"`);
+          verdict.hidden = false;
+          verdict.classList.toggle("miss", predicted !== actual);
+          verdict.textContent =
+            predicted === actual
+              ? `Your rules.js predicted ${say(actual)}, and so did the contract.`
+              : `Your rules.js predicted ${say(predicted)}, but the contract gave ${say(actual)}.`;
+          if (!res.ok) addLog(`${nameOf(from)} tried to send ${amount} units to ${nameOf(to)}. Rejected: ${actual}`, true);
+        } catch (err) {
+          addLog(`Could not send: ${reasonOf(err)}`, true);
+        } finally {
+          $("send").disabled = false;
+          await refresh();
+        }
+      });
+
+      const ifaces = new Map([
+        [D.token.toLowerCase(), token.interface],
+        [D.identityRegistry.toLowerCase(), registry.interface],
+      ]);
+
+      function describe(ev) {
+        const a = ev.args;
+        switch (ev.name) {
+          case "Transfer":
+            return a.from === ethers.constants.AddressZero
+              ? `Minted ${a.value} units to ${nameOf(a.to)}`
+              : `${nameOf(a.from)} sent ${a.value} units to ${nameOf(a.to)}`;
+          case "AddressFrozen":
+            return `${nameOf(a.account)}'s wallet ${a.isFrozen ? "frozen" : "unfrozen"} by ${nameOf(a.agent)}`;
+          case "TokensFrozen":
+            return `${a.amount} of ${nameOf(a.account)}'s units frozen`;
+          case "TokensUnfrozen":
+            return `${a.amount} of ${nameOf(a.account)}'s units unfrozen`;
+          case "Paused":
+            return `Trading paused by ${nameOf(a.account)}`;
+          case "Unpaused":
+            return `Trading resumed by ${nameOf(a.account)}`;
+          case "IdentityRegistered":
+            return `${nameOf(a.wallet)} added to the identity registry`;
+          case "IdentityRemoved":
+            return `${nameOf(a.wallet)} removed from the identity registry`;
+          default:
+            return null;
+        }
+      }
+
+      function addLog(text, rejected = false, block = null) {
+        const log = $("log");
+        log.querySelector(".empty")?.remove();
+        const li = document.createElement("li");
+        li.innerHTML = `<span class="when">${block === null ? "not mined" : `block ${block}`}</span>
+          <span class="${rejected ? "rejected" : ""}">${esc(text)}</span>`;
+        log.prepend(li);
+      }
+
+      async function start() {
+        try {
+          if ((await provider.getCode(D.token)) === "0x") {
+            showProblem(`<b>No token at ${esc(D.token)}.</b> The node was probably restarted since the last deploy. Deploy again, then reload.
+<pre>npx hardhat run scripts/deploy.js --network localhost</pre>`);
+            return;
+          }
+        } catch (_) {
+          showProblem(`<b>Can't reach a node at ${RPC_URL}.</b> Start one, deploy, then reload.
+<pre>npx hardhat node                                       # terminal 1
+npx hardhat run scripts/deploy.js --network localhost  # terminal 2</pre>`);
+          return;
+        }
+        renderRail(undefined, undefined);
+        await refresh();
+        provider.on("block", async (n) => {
+          const logs = await provider.getLogs({ fromBlock: n, toBlock: n });
+          for (const l of logs) {
+            const iface = ifaces.get(l.address.toLowerCase());
+            if (!iface) continue;
+            try {
+              const text = describe(iface.parseLog(l));
+              if (text) addLog(text, false, n);
+            } catch (_) {}
+          }
+          refresh();
+        });
+      }
+
+      start();
+    </script>
+  </body>
+</html>

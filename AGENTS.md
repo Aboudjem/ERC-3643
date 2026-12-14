@@ -112,6 +112,12 @@ Before marking any task complete:
 2. Grant in constructor (or via an explicit grant function gated by default admin)
 3. Document the capability boundaries in `AGENTS.md` §3 and `SECURITY.md`
 
+**Extending the learning playground (`frontend/`):**
+
+1. `scripts/deploy.js` writes `frontend/deployment.js` (gitignored); add any new address there
+2. Add human-readable ABI fragments to `index.html` rather than importing artifacts
+3. If a new check is added to `Token._transfer`, add a matching entry to `GATES` in the same order
+
 ## 7. External References
 
 - [EIP-3643: T-REX — Official Spec](https://eips.ethereum.org/EIPS/eip-3643)
